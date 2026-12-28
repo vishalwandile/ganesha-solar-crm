@@ -142,9 +142,10 @@ router.get(
 
 router.get(
   '/quick-lookup',
+  requireFeature('customers'),
   asyncHandler(async (req, res) => {
     const customer = await quickLookup(req.query.query || req.query.q || '')
-    res.json({ customer })
+    res.json({ customer: redactCustomer(customer, req.user) })
   })
 )
 
@@ -188,7 +189,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const body = createSchema.parse(req.body)
     const customer = await createCustomer(body, req.user)
-    res.status(201).json({ customer })
+    res.status(201).json({ customer: redactCustomer(customer, req.user) })
   })
 )
 
@@ -217,7 +218,7 @@ router.patch(
   asyncHandler(async (req, res) => {
     const { isActive } = z.object({ isActive: z.boolean() }).parse(req.body)
     const customer = await setCustomerActive(req.params.id, isActive, req.user)
-    res.json({ customer })
+    res.json({ customer: redactCustomer(customer, req.user) })
   })
 )
 
@@ -237,7 +238,7 @@ router.patch(
       })
       .parse(req.body)
     const customer = await updateSubsidyMeta(req.params.id, body, req.user)
-    res.json({ customer })
+    res.json({ customer: redactCustomer(customer, req.user) })
   })
 )
 
@@ -278,7 +279,7 @@ router.patch(
       .parse(req.body)
 
     const result = await saveCategory(req.params.id, req.params.category, body, req.user)
-    res.json(result)
+    res.json({ ...result, customer: redactCustomer(result.customer, req.user) })
   })
 )
 
@@ -306,7 +307,7 @@ router.patch(
       },
       req.user
     )
-    res.json(result)
+    res.json({ ...result, customer: redactCustomer(result.customer, req.user) })
   })
 )
 
@@ -317,7 +318,7 @@ router.patch(
   asyncHandler(async (req, res) => {
     const notes = z.string().parse(req.body.notes ?? '')
     const customer = await updateCategoryNotes(req.params.id, req.params.category, notes, req.user)
-    res.json({ customer })
+    res.json({ customer: redactCustomer(customer, req.user) })
   })
 )
 
@@ -327,7 +328,7 @@ router.patch(
   requireCategoryFeature(),
   asyncHandler(async (req, res) => {
     const customer = await updateCategoryExtra(req.params.id, req.params.category, req.body, req.user)
-    res.json({ customer })
+    res.json({ customer: redactCustomer(customer, req.user) })
   })
 )
 
@@ -337,7 +338,7 @@ router.post(
   requireCategoryFeature(),
   asyncHandler(async (req, res) => {
     const customer = await enableOptionalCategory(req.params.id, req.params.category, req.user)
-    res.json({ customer })
+    res.json({ customer: redactCustomer(customer, req.user) })
   })
 )
 
@@ -347,7 +348,7 @@ router.post(
   requireCategoryFeature(),
   asyncHandler(async (req, res) => {
     const customer = await disableOptionalCategory(req.params.id, req.params.category, req.user)
-    res.json({ customer })
+    res.json({ customer: redactCustomer(customer, req.user) })
   })
 )
 

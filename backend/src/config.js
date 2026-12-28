@@ -12,21 +12,22 @@ function required(name, fallback) {
 
 // Always allowed in addition to FRONTEND_ORIGIN, so a missing/mistyped env var
 // on the host can't lock the deployed UI out of its own API.
+// Never add shared-hosting wildcards (e.g. *.vercel.app): anyone can deploy there.
 const DEFAULT_ORIGINS = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:4173',
   'https://ganesha-solar-crm.vercel.app',
-  'https://*.vercel.app',
-  'https://*.netlify.app',
 ]
+
+export const PLACEHOLDER_JWT_SECRETS = new Set(['dev-only-change-me', 'change-me-to-a-long-random-secret'])
 
 export const config = {
   port: Number(process.env.PORT || 4000),
   nodeEnv: process.env.NODE_ENV || 'development',
   databaseUrl: process.env.DATABASE_URL || '',
   jwtSecret: required('JWT_SECRET', 'dev-only-change-me'),
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  accessTokenExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
   frontendOrigins: Array.from(
     new Set(
       [

@@ -80,6 +80,7 @@ export default function Dashboard() {
         )}
       </div>
 
+      {hasFeature(sessionUser, 'customers') && (
       <div className="ui-surface p-5">
         <div className="mb-3 flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
@@ -111,6 +112,7 @@ export default function Dashboard() {
         )}
         {lookupMsg && <div className="mt-3 text-sm text-ink-soft">{lookupMsg}</div>}
       </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <Link to={statusUrl('all')} className="ui-stat ui-stat-orange transition hover:ring-2 hover:ring-orange-200">

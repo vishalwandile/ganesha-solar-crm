@@ -2,9 +2,11 @@ import { apiBlob, apiRequest, setToken } from './client.js'
 
 export const crmApi = {
   login(username, password) {
+    // credentials: 'include' lets the browser store the refresh cookie the API sets.
     return apiRequest('/auth/login', {
       method: 'POST',
       body: { username, password },
+      credentials: 'include',
     }).then((data) => {
       setToken(data.token)
       return data
@@ -12,7 +14,9 @@ export const crmApi = {
   },
 
   logout() {
-    return apiRequest('/auth/logout', { method: 'POST' }).finally(() => setToken(null))
+    return apiRequest('/auth/logout', { method: 'POST', credentials: 'include' }).finally(() =>
+      setToken(null)
+    )
   },
 
   me() {

@@ -4,7 +4,6 @@ import { fileURLToPath } from 'url'
 import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
-import cookieParser from 'cookie-parser'
 import { ZodError } from 'zod'
 import { config, isAllowedOrigin } from './config.js'
 import { requireAuth } from './middleware/auth.js'
@@ -18,6 +17,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export function createApp() {
   const app = express()
+  // Render terminates TLS in one proxy hop; needed so rate limits see client IPs.
+  app.set('trust proxy', 1)
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
   app.use(
@@ -36,8 +37,6 @@ export function createApp() {
   )
   app.use(morgan(config.nodeEnv === 'production' ? 'combined' : 'dev'))
   app.use(express.json({ limit: '2mb' }))
-  app.use(express.urlencoded({ extended: true }))
-  app.use(cookieParser())
   app.use('/uploads', express.static(path.join(__dirname, '../uploads')))
 
   app.get('/health', (_req, res) => {

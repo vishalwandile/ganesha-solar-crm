@@ -1,50 +1,25 @@
-import jwt from 'jsonwebtoken'
-import { config } from '../config.js'
 import { query } from '../db.js'
 import { HttpError } from './error.js'
+import { verifyAccessToken } from '../lib/tokens.js'
 
-const COOKIE_NAME = 'gss_token'
+const LEGACY_COOKIE_NAME = 'gss_token'
 
-export function signToken(user) {
-  return jwt.sign(
-    {
-      sub: user.id,
-      username: user.username,
-      isAdmin: user.is_admin,
-      team: user.team,
-    },
-    config.jwtSecret,
-    { expiresIn: config.jwtExpiresIn }
-  )
+// Removes the long-lived cookie that older builds set on the API domain.
+export function clearLegacyAuthCookie(res) {
+  res.clearCookie(LEGACY_COOKIE_NAME, { httpOnly: true, sameSite: 'none', secure: true })
 }
 
-export function setAuthCookie(res, token) {
-  res.cookie(COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: config.nodeEnv === 'production' ? 'none' : 'lax',
-    secure: config.nodeEnv === 'production',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  })
-}
-
-export function clearAuthCookie(res) {
-  res.clearCookie(COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: config.nodeEnv === 'production' ? 'none' : 'lax',
-    secure: config.nodeEnv === 'production',
-  })
-}
-
+// Bearer access tokens only. The refresh cookie is never accepted here, so a
+// cross-site page can't use the browser's cookie to call the API.
 export async function requireAuth(req, res, next) {
   try {
     const header = req.headers.authorization || ''
-    const bearer = header.startsWith('Bearer ') ? header.slice(7) : null
-    const token = bearer || req.cookies?.[COOKIE_NAME]
+    const token = header.startsWith('Bearer ') ? header.slice(7) : null
     if (!token) throw new HttpError(401, 'Authentication required')
 
     let payload
     try {
-      payload = jwt.verify(token, config.jwtSecret)
+      payload = verifyAccessToken(token)
     } catch {
       throw new HttpError(401, 'Invalid or expired token')
     }

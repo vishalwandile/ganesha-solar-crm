@@ -1,5 +1,11 @@
 import { createApp } from './app.js'
-import { config } from './config.js'
+import { config, PLACEHOLDER_JWT_SECRETS } from './config.js'
+
+const isLocalEnv = ['development', 'test'].includes(process.env.NODE_ENV)
+if (!isLocalEnv && PLACEHOLDER_JWT_SECRETS.has(config.jwtSecret)) {
+  console.error('Refusing to start: set JWT_SECRET to a long random value.')
+  process.exit(1)
+}
 
 const app = createApp()
 
