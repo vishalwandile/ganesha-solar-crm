@@ -1,6 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { crmApi } from '../api/crmApi'
-import { getToken, setToken, ApiError } from '../api/client'
+import {
+  ApiError,
+  getToken,
+  refreshAccessToken,
+  setToken,
+  subscribeToSessionExpired,
+} from '../api/client'
 
 const CrmContext = createContext(null)
 
@@ -116,11 +122,10 @@ export function CrmProvider({ children }) {
   useEffect(() => {
     let alive = true
     ;(async () => {
-      if (!getToken()) {
-        if (alive) setHydrated(true)
-        return
-      }
       try {
+        // Page reload: the access token is gone from memory, so trade the
+        // refresh cookie for a new one. Fails quietly if there's no session.
+        if (!getToken()) await refreshAccessToken()
         const { user } = await crmApi.me()
         if (!alive) return
         setSessionUser(normalizeUser(user))
@@ -135,6 +140,15 @@ export function CrmProvider({ children }) {
       alive = false
     }
   }, [])
+
+  // A background API call found the session had ended (refresh failed).
+  useEffect(
+    () =>
+      subscribeToSessionExpired(() => {
+        setSessionUser(null)
+      }),
+    []
+  )
 
   const login = useCallback(
     async (username, password) => {
