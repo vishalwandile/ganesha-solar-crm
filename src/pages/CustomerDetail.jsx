@@ -5,6 +5,9 @@ import StatusBadge from '../components/StatusBadge'
 import CategoryCard from '../components/CategoryCard'
 import StageTracker from '../components/StageTracker'
 import PmSuryagharPortal from '../components/PmSuryagharPortal'
+import SolarModuleField from '../components/SolarModuleField'
+import InverterField from '../components/InverterField'
+import { capacityKwFromModule } from '../lib/solarModule'
 import {
   IconDoc,
   IconDownload,
@@ -42,9 +45,9 @@ const EDIT_FIELDS = [
   { key: 'district', label: 'District', required: true },
   { key: 'pin', label: 'PIN code', required: true, inputMode: 'numeric', maxLength: 6 },
   { key: 'electricityConnectionNo', label: 'Electricity connection / bill no.', required: true },
-  { key: 'solarCapacity', label: 'Solar capacity (kW)', required: true, type: 'number', min: '0.1', step: '0.1' },
-  { key: 'solarModule', label: 'Solar module details', required: true },
-  { key: 'inverter', label: 'On-grid inverter details', required: true },
+  { key: 'solarModule', label: 'Solar module details', required: true, full: true },
+  { key: 'solarCapacity', label: 'Solar capacity (kW)', required: true, readOnly: true },
+  { key: 'inverter', label: 'On-grid inverter details', required: true, full: true },
   { key: 'totalDue', label: 'Amount due (₹)', required: true, type: 'number', min: '0', step: '0.01' },
 ]
 
@@ -395,18 +398,51 @@ export default function CustomerDetail() {
                   {field.label}
                   {field.required ? ' *' : ''}
                 </label>
-                <input
-                  type={field.type || 'text'}
-                  inputMode={field.inputMode}
-                  maxLength={field.maxLength}
-                  min={field.min}
-                  step={field.step}
-                  required={field.required}
-                  value={detailsDraft[field.key] ?? ''}
-                  onChange={(e) =>
-                    setDetailsDraft((current) => ({ ...current, [field.key]: e.target.value }))
-                  }
-                />
+                {field.key === 'solarModule' ? (
+                  <SolarModuleField
+                    value={detailsDraft.solarModule || ''}
+                    onChange={(next) =>
+                      // Capacity changes only when new module details are chosen.
+                      // Anything else (keeping the old text, a half-finished pick)
+                      // leaves the customer's saved capacity as it is.
+                      setDetailsDraft((current) => ({
+                        ...current,
+                        solarModule: next,
+                        solarCapacity: capacityKwFromModule(next) ?? customer.solarCapacityKw ?? '',
+                      }))
+                    }
+                    required={field.required}
+                  />
+                ) : field.key === 'solarCapacity' ? (
+                  <input
+                    readOnly
+                    tabIndex={-1}
+                    value={detailsDraft.solarCapacity ?? ''}
+                    placeholder="Calculated from panel × no. of panels"
+                    className="cursor-default bg-slate-50 font-semibold"
+                  />
+                ) : field.key === 'inverter' ? (
+                  <InverterField
+                    value={detailsDraft.inverter || ''}
+                    onChange={(next) =>
+                      setDetailsDraft((current) => ({ ...current, inverter: next }))
+                    }
+                    required={field.required}
+                  />
+                ) : (
+                  <input
+                    type={field.type || 'text'}
+                    inputMode={field.inputMode}
+                    maxLength={field.maxLength}
+                    min={field.min}
+                    step={field.step}
+                    required={field.required}
+                    value={detailsDraft[field.key] ?? ''}
+                    onChange={(e) =>
+                      setDetailsDraft((current) => ({ ...current, [field.key]: e.target.value }))
+                    }
+                  />
+                )}
               </div>
             ))}
           </div>

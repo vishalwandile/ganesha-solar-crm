@@ -14,7 +14,10 @@ import {
 } from '../lib/keys.js'
 import { calculateExpectedSubsidy, getCategoryStatus, parseCapacityKW } from '../lib/status.js'
 import {
+  isRetiredSubStage,
   loanReceivedFromExtra,
+  markPmWaitingOnInstallation,
+  queueOpenStage,
   resolveCategoryPipeline,
   STAGE_QUEUE_KEYS,
   stageChangeLock,
@@ -36,7 +39,7 @@ let categoryDefsCache = null
 
 export async function loadCategoryDefs() {
   if (categoryDefsCache) return categoryDefsCache
-  const { rows } = await query(
+  const { rows: allRows } = await query(
     `select c.category, c.label as category_label, c.owner_team, c.is_optional,
             c.sort_order as category_order, s.sub_stage_key, s.label as stage_label,
             s.sort_order as stage_order, s.options
@@ -44,6 +47,8 @@ export async function loadCategoryDefs() {
      join stage_definitions s on s.category = c.category
      order by c.sort_order, s.sort_order`
   )
+  // Retired steps are dropped here, so every screen, count and rule ignores them.
+  const rows = allRows.filter((row) => !isRetiredSubStage(row.category, row.sub_stage_key))
 
   const categories = [...new Map(rows.map((row) => [row.category, row])).values()]
   categoryDefsCache = categories.map((c) => ({
@@ -296,6 +301,7 @@ async function loadPipelineSnapshot() {
       }
       pipeline[def.key] = resolveCategoryPipeline(def, values)
     }
+    markPmWaitingOnInstallation(pipeline)
 
     const totalDue = Number(row.total_due || 0)
     const normalPayments = paymentsByCustomer.get(row.id) || 0
@@ -351,7 +357,7 @@ export async function getPipelineQueueSummary({ includePayments = true } = {}) {
       count: 0,
     }))
     for (const customer of snapshot.customers) {
-      const open = customer.pipeline[def.key].openStage
+      const open = queueOpenStage(customer.pipeline[def.key])
       if (!open) continue
       const bucket = buckets.find((item) => item.key === open.key)
       if (bucket) bucket.count += 1
@@ -425,7 +431,7 @@ async function listPipelineCustomers(search, page, pageSize, filters) {
     } else if (queue === 'closure') {
       if (customer.pipeline.closureEligibility.closed) return false
     } else {
-      const open = customer.pipeline[queue].openStage
+      const open = queueOpenStage(customer.pipeline[queue])
       if (!open) return false
       if (requestedStage && open.key !== requestedStage && open.dbKey !== requestedStage) {
         return false

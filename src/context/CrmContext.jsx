@@ -71,6 +71,8 @@ export function CrmProvider({ children }) {
         consumerNumber: customer.consumerNumber,
         mobile: customer.mobile,
         solarCapacity: customer.solarCapacity,
+        solarModule: customer.solarModule,
+        village: customer.village,
         overallStatus: customer.overallStatus,
         isActive: customer.isActive,
         createdAt: customer.createdAt,
