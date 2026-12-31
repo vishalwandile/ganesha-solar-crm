@@ -97,12 +97,11 @@ TODO / to confirm later:
   - b. If no Bank Loan: Payment received (mode + date), multiple entries allowed, summing to a running total
 
 **5. Installation**
-  - a. Fabrication Material Dispatched — Yes / No
-  - b. Fabrication Work — Pending / Completed
-  - c. Solar Panel Installation — Pending / Completed
-  - d. Wiring — Pending / Completed
-  - e. Release Order — Pending / Completed
-  - f. Meter Installation — Pending / Completed
+  - a. Solar Panel Installation — Pending / Completed
+  - b. Release Order — Pending / Completed
+  - c. Meter Installation — Pending / Completed
+
+  *(Fabrication Material Dispatched, Fabrication Work and Wiring were removed; they are hidden in code and not shown or counted. PM Suryaghar "Installation Details Uploaded" only counts as pending after Solar Panel Installation is Completed.)*
 
 **6. Closure**
   - a. Project Closed — Yes / No (simple final checkbox/status, no sub-items)

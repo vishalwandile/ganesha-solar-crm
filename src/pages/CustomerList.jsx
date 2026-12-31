@@ -355,7 +355,7 @@ export default function CustomerList() {
 
       <div className="ui-surface overflow-hidden">
         <div className="overflow-x-auto">
-          <table className={`w-full text-sm ${appliedQueue ? 'min-w-[1180px]' : 'min-w-[860px]'}`}>
+          <table className={`w-full text-sm ${appliedQueue ? 'min-w-[1380px]' : 'min-w-[1020px]'}`}>
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/80 text-left">
                 <th className="px-5 py-3.5 text-xs font-bold uppercase tracking-wide text-ink-muted">Name</th>
@@ -368,6 +368,9 @@ export default function CustomerList() {
                 </th>
                 <th className="px-5 py-3.5 text-xs font-bold uppercase tracking-wide text-ink-muted">
                   Capacity
+                </th>
+                <th className="px-3 py-3.5 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                  Solar module
                 </th>
                 {appliedQueue && !['payments', 'closure'].includes(appliedQueue) && (
                   <>
@@ -397,6 +400,7 @@ export default function CustomerList() {
                     Pending reason
                   </th>
                 )}
+                <th className="px-3 py-3.5 text-xs font-bold uppercase tracking-wide text-ink-muted">Village</th>
                 <th className="px-5 py-3.5 text-xs font-bold uppercase tracking-wide text-ink-muted">Status</th>
                 <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-ink-muted">
                   View
@@ -417,6 +421,11 @@ export default function CustomerList() {
                   <td className="px-5 py-3.5">
                     <span className="rounded-lg bg-green-50 px-2 py-1 text-xs font-bold text-green-700 ring-1 ring-green-100">
                       {c.solarCapacity || '—'}
+                    </span>
+                  </td>
+                  <td className="max-w-[120px] px-3 py-3.5 text-ink-muted">
+                    <span className="block truncate" title={c.solarModule || ''}>
+                      {c.solarModule || '—'}
                     </span>
                   </td>
                   {appliedQueue && !['payments', 'closure'].includes(appliedQueue) && (
@@ -467,6 +476,11 @@ export default function CustomerList() {
                       )}
                     </td>
                   )}
+                  <td className="max-w-[90px] px-3 py-3.5 text-ink-muted">
+                    <span className="block truncate" title={c.village || ''}>
+                      {c.village || '—'}
+                    </span>
+                  </td>
                   <td className="px-5 py-3.5">
                     <div className="flex flex-wrap gap-1.5">
                       <StatusBadge status={c.overallStatus} />
@@ -490,12 +504,12 @@ export default function CustomerList() {
                   <td
                     colSpan={
                       appliedQueue === 'payments'
-                        ? 10
+                        ? 12
                         : appliedQueue === 'closure'
-                          ? 8
+                          ? 10
                           : appliedQueue
-                            ? 9
-                            : 7
+                            ? 11
+                            : 9
                     }
                     className="px-5 py-10 text-center text-sm text-ink-soft"
                   >

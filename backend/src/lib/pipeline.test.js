@@ -1,8 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  isRetiredSubStage,
   isStageDone,
   loanReceivedFromExtra,
+  markPmWaitingOnInstallation,
+  queueOpenStage,
   resolveCategoryPipeline,
   stageChangeLock,
 } from './pipeline.js'
@@ -126,4 +129,87 @@ test('bank loan accepts any status from any status', () => {
       .allowed,
     true
   )
+})
+
+const liveInstallation = {
+  key: 'installation',
+  subStages: [
+    { key: 'panelInstallation', dbKey: 'panel_installation', label: 'Solar Panel Installation', options: ['Pending', 'Completed'] },
+    { key: 'releaseOrder', dbKey: 'release_order', label: 'Release Order', options: ['Pending', 'Completed'] },
+    { key: 'meterInstallation', dbKey: 'meter_installation', label: 'Meter Installation', options: ['Pending', 'Completed'] },
+  ],
+}
+
+const livePm = {
+  key: 'pmSuryaghar',
+  subStages: [
+    { key: 'application', dbKey: 'application', label: 'Application', options: ['Pending', 'Completed'] },
+    { key: 'installationUploaded', dbKey: 'installation_uploaded', label: 'Installation Details Uploaded', options: ['Pending', 'Completed'] },
+    { key: 'subsidyRequest', dbKey: 'subsidy_request', label: 'Subsidy Request', options: ['Pending', 'Claimed'] },
+  ],
+}
+
+function pipelineFor(installationValues, pmValues) {
+  return {
+    installation: resolveCategoryPipeline(liveInstallation, installationValues),
+    pmSuryaghar: resolveCategoryPipeline(livePm, pmValues),
+  }
+}
+
+test('retires only the three removed installation steps', () => {
+  assert.equal(isRetiredSubStage('installation', 'fabrication_material'), true)
+  assert.equal(isRetiredSubStage('installation', 'fabrication_work'), true)
+  assert.equal(isRetiredSubStage('installation', 'wiring'), true)
+  assert.equal(isRetiredSubStage('installation', 'panel_installation'), false)
+  assert.equal(isRetiredSubStage('installation', 'release_order'), false)
+  assert.equal(isRetiredSubStage('installation', 'meter_installation'), false)
+  assert.equal(isRetiredSubStage('pm_suryaghar', 'wiring'), false)
+})
+
+test('a customer who was pending on a removed step is now pending at Solar Panel Installation', () => {
+  // Old data: fabrication/wiring values are ignored because they are no longer defined.
+  const result = resolveCategoryPipeline(liveInstallation, {
+    fabricationMaterial: 'No',
+    fabricationWork: 'Pending',
+    wiring: 'Pending',
+  })
+  assert.equal(result.openStage.key, 'panelInstallation')
+})
+
+test('a customer who finished panel installation but not wiring moves on to Release Order', () => {
+  const result = resolveCategoryPipeline(liveInstallation, {
+    panelInstallation: 'Completed',
+    wiring: 'Pending',
+  })
+  assert.equal(result.openStage.key, 'releaseOrder')
+})
+
+test('PM Installation Details Uploaded is not pending until Solar Panel Installation is done', () => {
+  const waiting = markPmWaitingOnInstallation(
+    pipelineFor({ panelInstallation: 'Pending' }, { application: 'Completed' })
+  )
+  assert.equal(waiting.pmSuryaghar.openStage.key, 'installationUploaded')
+  assert.equal(queueOpenStage(waiting.pmSuryaghar), null)
+})
+
+test('PM Installation Details Uploaded is pending once Solar Panel Installation is done', () => {
+  const ready = markPmWaitingOnInstallation(
+    pipelineFor({ panelInstallation: 'Completed' }, { application: 'Completed' })
+  )
+  assert.equal(queueOpenStage(ready.pmSuryaghar).key, 'installationUploaded')
+})
+
+test('the installation gate does not affect other PM steps', () => {
+  const applicationOpen = markPmWaitingOnInstallation(
+    pipelineFor({ panelInstallation: 'Pending' }, { application: 'Pending' })
+  )
+  assert.equal(queueOpenStage(applicationOpen.pmSuryaghar).key, 'application')
+
+  const subsidyOpen = markPmWaitingOnInstallation(
+    pipelineFor(
+      { panelInstallation: 'Pending' },
+      { application: 'Completed', installationUploaded: 'Completed' }
+    )
+  )
+  assert.equal(queueOpenStage(subsidyOpen.pmSuryaghar).key, 'subsidyRequest')
 })

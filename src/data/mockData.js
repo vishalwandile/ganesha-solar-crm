@@ -75,10 +75,7 @@ export const CATEGORY_DEFS = [
     owner: 'Installation team',
     optional: false,
     subStages: [
-      { key: 'fabricationMaterial', label: 'Fabrication material dispatched', options: ['No', 'Yes'] },
-      { key: 'fabricationWork', label: 'Fabrication work', options: ['Pending', 'Completed'] },
       { key: 'panelInstallation', label: 'Solar panel installation', options: ['Pending', 'Completed'] },
-      { key: 'wiring', label: 'Wiring', options: ['Pending', 'Completed'] },
       { key: 'releaseOrder', label: 'Release order', options: ['Pending', 'Completed'] },
       { key: 'meterInstallation', label: 'Meter installation', options: ['Pending', 'Completed'] },
     ],
@@ -133,7 +130,7 @@ export const CUSTOMERS = [
       rooftopSolar: { appSubmitted: 'Completed' },
       pmSuryaghar: { application: 'Completed', installationUploaded: 'Pending', subsidyRequest: 'Pending', subsidy: 'Pending' },
       finance: { bankLoan: 'Not applicable' },
-      installation: { fabricationMaterial: 'Yes', fabricationWork: 'Completed', panelInstallation: 'Completed', wiring: 'Pending', releaseOrder: 'Pending', meterInstallation: 'Pending' },
+      installation: { panelInstallation: 'Completed', releaseOrder: 'Pending', meterInstallation: 'Pending' },
       closure: { projectClosed: 'No' },
     },
     categoryUpdatedAt: {
@@ -163,7 +160,7 @@ export const CUSTOMERS = [
     ],
     history: [
       { id: 'h1', action: 'Customer created', user: 'Priya Sawant', at: '2026-06-02 10:15' },
-      { id: 'h2', action: 'Fabrication work marked completed', user: 'Vikas Pawar', at: '2026-07-18 14:02' },
+      { id: 'h2', action: 'Solar panel installation marked completed', user: 'Vikas Pawar', at: '2026-07-18 14:02' },
       { id: 'h3', action: 'Name change application rejected', user: 'Priya Sawant', at: '2026-07-22 09:40' },
     ],
   },
@@ -189,7 +186,7 @@ export const CUSTOMERS = [
       rooftopSolar: { appSubmitted: 'Completed' },
       pmSuryaghar: { application: 'Completed', installationUploaded: 'Completed', subsidyRequest: 'Claimed', subsidy: 'Disbursed' },
       finance: { bankLoan: 'Not applicable' },
-      installation: { fabricationMaterial: 'Yes', fabricationWork: 'Completed', panelInstallation: 'Completed', wiring: 'Completed', releaseOrder: 'Completed', meterInstallation: 'Completed' },
+      installation: { panelInstallation: 'Completed', releaseOrder: 'Completed', meterInstallation: 'Completed' },
       closure: { projectClosed: 'Yes' },
     },
     categoryUpdatedAt: {
@@ -243,7 +240,7 @@ export const CUSTOMERS = [
       rooftopSolar: { appSubmitted: 'Completed' },
       pmSuryaghar: { application: 'Completed', installationUploaded: 'Pending', subsidyRequest: 'Pending', subsidy: 'Pending' },
       finance: { bankLoan: 'Rejected', bankName: 'Bank of Maharashtra', loanAmount: 200000, amountReceived: 0, receivedDate: null, rejectionReason: 'Insufficient income documentation' },
-      installation: { fabricationMaterial: 'No', fabricationWork: 'Pending', panelInstallation: 'Pending', wiring: 'Pending', releaseOrder: 'Pending', meterInstallation: 'Pending' },
+      installation: { panelInstallation: 'Pending', releaseOrder: 'Pending', meterInstallation: 'Pending' },
       closure: { projectClosed: 'No' },
     },
     categoryUpdatedAt: {
@@ -289,7 +286,7 @@ export const CUSTOMERS = [
       rooftopSolar: { appSubmitted: 'Pending' },
       pmSuryaghar: { application: 'Pending', installationUploaded: 'Pending', subsidyRequest: 'Pending', subsidy: 'Pending' },
       finance: { bankLoan: 'Not applicable' },
-      installation: { fabricationMaterial: 'No', fabricationWork: 'Pending', panelInstallation: 'Pending', wiring: 'Pending', releaseOrder: 'Pending', meterInstallation: 'Pending' },
+      installation: { panelInstallation: 'Pending', releaseOrder: 'Pending', meterInstallation: 'Pending' },
       closure: { projectClosed: 'No' },
     },
     categoryUpdatedAt: {
@@ -316,7 +313,7 @@ export const NOTIFICATIONS = [
   { id: 'n1', text: 'Suresh Patil: name change application rejected', at: '2026-07-22 09:40', read: false },
   { id: 'n2', text: 'Anita Deshmukh: project closed', at: '2026-06-28 12:00', read: true },
   { id: 'n3', text: 'Vikram Joshi: bank loan rejected', at: '2026-06-15 13:45', read: false },
-  { id: 'n4', text: 'Suresh Patil: fabrication work marked completed', at: '2026-07-18 14:02', read: true },
+  { id: 'n4', text: 'Suresh Patil: solar panel installation marked completed', at: '2026-07-18 14:02', read: true },
 ]
 
 export function getCategoryStatus(categoryDef, customerCategoryData) {

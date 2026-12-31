@@ -10,7 +10,8 @@ import {
 
 const STAGE_HINTS = {
   application: 'Application submitted on the national PM Surya Ghar portal',
-  installationUploaded: 'Plant details, photos & documents uploaded by vendor',
+  installationUploaded:
+    'Plant details, photos & documents uploaded by vendor (after solar panel installation is complete)',
   subsidyRequest: 'Consumer / office redeemed subsidy claim (e-token)',
   subsidy: 'Central subsidy disbursed to linked bank account',
 }

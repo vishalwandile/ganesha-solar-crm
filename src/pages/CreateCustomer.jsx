@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
 import { IconUpload } from '../components/Icons'
+import SolarModuleField from '../components/SolarModuleField'
+import InverterField from '../components/InverterField'
+import { capacityKwFromModule, parseModule } from '../lib/solarModule'
+import { parseInverter } from '../lib/inverter'
 import { useCrm } from '../context/CrmContext'
 import { DOCUMENT_TYPES } from '../data/mockData'
 import { hasFeature } from '../data/features'
@@ -38,9 +42,9 @@ const FIELD_GROUPS = [
     accent: 'from-green-500 to-green-400',
     fields: [
       { key: 'electricityConnectionNo', label: 'Electricity connection / bill no.', required: true, maxLength: 50 },
-      { key: 'solarCapacity', label: 'Solar capacity (kW)', required: true, type: 'number', min: '0.1', step: '0.1' },
-      { key: 'solarModule', label: 'Solar module details', required: true, maxLength: 120 },
-      { key: 'inverter', label: 'On-grid inverter details', required: true, maxLength: 120 },
+      { key: 'solarModule', label: 'Solar module details', full: true, required: true },
+      { key: 'solarCapacity', label: 'Solar capacity (kW)', required: true, readOnly: true },
+      { key: 'inverter', label: 'On-grid inverter details', full: true, required: true },
       { key: 'totalDue', label: 'Amount due (₹)', required: true, type: 'number', min: '0', step: '0.01' },
     ],
   },
@@ -97,9 +101,15 @@ export default function CreateCustomer() {
       errors.electricityConnectionNo = 'Enter at least 3 characters.'
     }
     const capacity = Number(value('solarCapacity'))
-    if (!Number.isFinite(capacity) || capacity <= 0) errors.solarCapacity = 'Enter a capacity greater than 0.'
-    if (value('solarModule').length < 2) errors.solarModule = 'Enter solar module details.'
-    if (value('inverter').length < 2) errors.inverter = 'Enter inverter details.'
+    if (parseModule(value('solarModule')) && (!Number.isFinite(capacity) || capacity <= 0)) {
+      errors.solarCapacity = 'Capacity could not be calculated from the module details.'
+    }
+    if (!parseModule(value('solarModule'))) {
+      errors.solarModule = 'Select the brand and panel, and enter the number of panels.'
+    }
+    if (!parseInverter(value('inverter'))) {
+      errors.inverter = 'Select the inverter and enter its capacity in kW.'
+    }
     const totalDue = Number(value('totalDue'))
     if (!value('totalDue') || !Number.isFinite(totalDue) || totalDue < 0) {
       errors.totalDue = 'Enter a valid amount of 0 or more.'
@@ -164,21 +174,60 @@ export default function CreateCustomer() {
                     {f.label}
                     {f.required ? ' *' : ''}
                   </label>
-                  <input
-                    placeholder={f.label}
-                    value={form[f.key] || ''}
-                    onChange={(e) => handleChange(f.key, e.target.value)}
-                    required={f.required}
-                    type={f.type || 'text'}
-                    inputMode={f.inputMode}
-                    maxLength={f.maxLength}
-                    min={f.min}
-                    step={f.step}
-                    aria-invalid={Boolean(fieldErrors[f.key])}
-                    className={fieldErrors[f.key] ? 'border-red-400 focus:border-red-500' : ''}
-                  />
-                  {fieldErrors[f.key] && (
-                    <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors[f.key]}</p>
+                  {f.key === 'solarModule' ? (
+                    <SolarModuleField
+                      value={form.solarModule || ''}
+                      onChange={(next) => {
+                        // Capacity is always calculated from the module details.
+                        setForm((prev) => ({
+                          ...prev,
+                          solarModule: next,
+                          solarCapacity: capacityKwFromModule(next) ?? '',
+                        }))
+                        setFieldErrors((prev) => ({ ...prev, solarModule: '', solarCapacity: '' }))
+                      }}
+                      required={f.required}
+                      error={fieldErrors.solarModule}
+                    />
+                  ) : f.key === 'solarCapacity' ? (
+                    <>
+                      <input
+                        readOnly
+                        tabIndex={-1}
+                        value={form.solarCapacity ?? ''}
+                        placeholder="Calculated from panel × no. of panels"
+                        className="cursor-default bg-slate-50 font-semibold"
+                      />
+                      {fieldErrors.solarCapacity && (
+                        <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.solarCapacity}</p>
+                      )}
+                    </>
+                  ) : f.key === 'inverter' ? (
+                    <InverterField
+                      value={form.inverter || ''}
+                      onChange={(next) => handleChange('inverter', next)}
+                      required={f.required}
+                      error={fieldErrors.inverter}
+                    />
+                  ) : (
+                    <>
+                      <input
+                        placeholder={f.label}
+                        value={form[f.key] || ''}
+                        onChange={(e) => handleChange(f.key, e.target.value)}
+                        required={f.required}
+                        type={f.type || 'text'}
+                        inputMode={f.inputMode}
+                        maxLength={f.maxLength}
+                        min={f.min}
+                        step={f.step}
+                        aria-invalid={Boolean(fieldErrors[f.key])}
+                        className={fieldErrors[f.key] ? 'border-red-400 focus:border-red-500' : ''}
+                      />
+                      {fieldErrors[f.key] && (
+                        <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors[f.key]}</p>
+                      )}
+                    </>
                   )}
                 </div>
               ))}

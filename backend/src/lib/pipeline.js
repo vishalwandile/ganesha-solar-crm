@@ -6,6 +6,35 @@ function normalizedCategoryKey(key) {
   return key === 'pm_suryaghar' ? 'pmSuryaghar' : key
 }
 
+// Steps removed from the workflow. They are hidden here, in code, so no
+// database change is needed: saved rows for them stay in the database but are
+// never read, counted, or shown.
+const RETIRED_SUB_STAGES = {
+  installation: new Set(['fabrication_material', 'fabrication_work', 'wiring']),
+}
+
+export function isRetiredSubStage(categoryKey, subStageKey) {
+  return Boolean(RETIRED_SUB_STAGES[categoryKey]?.has(subStageKey))
+}
+
+// PM Suryaghar "Installation details uploaded" can only start once the
+// installation itself is done, so a customer still waiting on Solar Panel
+// Installation is not counted as pending there.
+export function markPmWaitingOnInstallation(pipeline) {
+  const open = pipeline.pmSuryaghar?.openStage
+  const panelStage = pipeline.installation?.stages.find((stage) => stage.key === 'panelInstallation')
+  if (open?.key === 'installationUploaded' && panelStage && !panelStage.done) {
+    pipeline.pmSuryaghar = { ...pipeline.pmSuryaghar, waitingOnInstallation: true }
+  }
+  return pipeline
+}
+
+// The step a customer is pending at in the dashboard queues and queue lists.
+export function queueOpenStage(categoryPipeline) {
+  if (!categoryPipeline || categoryPipeline.waitingOnInstallation) return null
+  return categoryPipeline.openStage
+}
+
 export function isStageDone(categoryKey, value) {
   const category = normalizedCategoryKey(categoryKey)
   if (['Completed', 'Yes', 'Claimed', 'Disbursed'].includes(value)) return true

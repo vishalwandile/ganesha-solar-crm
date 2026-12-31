@@ -65,12 +65,9 @@ insert into public.stage_definitions (category, sub_stage_key, label, sort_order
 
   ('finance', 'bank_loan', 'Bank Loan', 1, array['Not Applicable','Request Submitted','Approved','Completed','Rejected']),
 
-  ('installation', 'fabrication_material', 'Fabrication Material Dispatched', 1, array['No','Yes']),
-  ('installation', 'fabrication_work',     'Fabrication Work',                2, array['Pending','Completed']),
-  ('installation', 'panel_installation',   'Solar Panel Installation',        3, array['Pending','Completed']),
-  ('installation', 'wiring',               'Wiring',                          4, array['Pending','Completed']),
-  ('installation', 'release_order',        'Release Order',                   5, array['Pending','Completed']),
-  ('installation', 'meter_installation',   'Meter Installation',              6, array['Pending','Completed']),
+  ('installation', 'panel_installation',   'Solar Panel Installation',        1, array['Pending','Completed']),
+  ('installation', 'release_order',        'Release Order',                   2, array['Pending','Completed']),
+  ('installation', 'meter_installation',   'Meter Installation',              3, array['Pending','Completed']),
 
   ('closure', 'project_closed', 'Project Closed', 1, array['No','Yes'])
 on conflict (category, sub_stage_key) do update
